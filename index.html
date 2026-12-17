@@ -6,7 +6,7 @@
     <title>게임이론 체험활동 - 죄수의 딜레마</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Pretendard & Inter -->
+    <!-- Google Fonts: Pretendard -->
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -15,7 +15,6 @@
             font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
             background-color: #f8fafc;
         }
-        /* 스크롤바 커스텀 */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -41,23 +40,31 @@
 
     <!-- 상단 네비게이션 바 -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center space-x-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
                     <i data-lucide="scale" class="w-5 h-5"></i>
                 </div>
-                <div>
-                    <h1 class="font-bold text-lg text-slate-900 leading-tight">죄수의 딜레마</h1>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-lg text-slate-900 leading-tight truncate">죄수의 딜레마</h1>
                     <p class="text-xs text-slate-500 hidden sm:block">실시간 교실 게임이론 체험활동</p>
                 </div>
             </div>
 
-            <div id="header-info" class="hidden flex items-center space-x-3">
-                <span id="role-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700"></span>
-                <span id="user-name-display" class="text-sm font-medium text-slate-700 hidden sm:inline"></span>
-                <button onclick="openLogoutModal()" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="나가기">
-                    <i data-lucide="log-out" class="w-5 h-5"></i>
-                </button>
+            <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
+                <!-- 현재 동기화 모드 배지 -->
+                <span id="sync-mode-badge" class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>로컬 실시간 모드</span>
+                </span>
+
+                <div id="header-info" class="hidden flex items-center space-x-2 sm:space-x-3">
+                    <span id="role-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700"></span>
+                    <span id="user-name-display" class="text-sm font-medium text-slate-700 hidden sm:inline"></span>
+                    <button onclick="openLogoutModal()" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="나가기">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -68,14 +75,8 @@
         <!-- 왼쪽 메인 콘텐츠 영역 -->
         <main class="flex-1 min-w-0">
 
-            <!-- 1. 초기 로딩 화면 -->
-            <div id="view-loading" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 flex flex-col items-center justify-center min-h-[400px]">
-                <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
-                <p class="text-slate-600 font-medium">실시간 서버에 연결 중입니다...</p>
-            </div>
-
-            <!-- 2. 역할 선택 및 로그인 화면 -->
-            <div id="view-login" class="hidden space-y-6">
+            <!-- 1. 역할 선택 및 로그인 화면 (즉시 진입) -->
+            <div id="view-login" class="space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 max-w-xl mx-auto">
                     <div class="text-center mb-8">
                         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 mb-4">
@@ -101,7 +102,7 @@
                             <label for="student-name" class="block text-sm font-medium text-slate-700 mb-1.5">학번 및 이름</label>
                             <input type="text" id="student-name" required maxlength="15" placeholder="예: 20105 김민수"
                                 class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-slate-900">
-                            <p class="text-xs text-slate-400 mt-1.5">실시간 접속자 목록과 결과표에 표시됩니다.</p>
+                            <p class="text-xs text-slate-400 mt-1.5">실시간 접속자 목록과 결과표에 표시됩니다. 입장 시 기본 점수가 지급됩니다.</p>
                         </div>
                         <button type="submit" class="w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center space-x-2">
                             <span>교실 입장하기</span>
@@ -114,7 +115,7 @@
                         <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
                             <div class="flex items-start space-x-2.5">
                                 <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
-                                <p>교사 모드에서는 라운드 설정, 랜덤 매칭 시작, 전체 현황 모니터링, 최종 결과표 확인 및 CSV 다운로드를 할 수 있습니다.</p>
+                                <p>교사 모드에서는 라운드 설정, 랜덤 매칭 시작, 전체 현황 모니터링, 최종 결과표 확인, CSV 다운로드 및 외부 Firebase 연결 설정을 할 수 있습니다.</p>
                             </div>
                         </div>
                         <button type="submit" class="w-full py-3.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center space-x-2">
@@ -147,7 +148,7 @@
                 </div>
             </div>
 
-            <!-- 3. 교사(관리자) 대시보드 -->
+            <!-- 2. 교사(관리자) 대시보드 -->
             <div id="view-teacher" class="hidden space-y-6">
                 <!-- 상태 및 설정 카드 -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
@@ -165,7 +166,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <button id="btn-start-round" onclick="teacherStartRound()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center space-x-2">
                                 <i data-lucide="play" class="w-4 h-4"></i>
-                                <span>라운드 시작 (랜덤 매칭)</span>
+                                <span id="btn-start-round-label">라운드 시작 (랜덤 매칭)</span>
                             </button>
                             <button id="btn-end-round" onclick="teacherForceEndRound()" class="hidden px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center space-x-2">
                                 <i data-lucide="square" class="w-4 h-4"></i>
@@ -174,6 +175,10 @@
                             <button id="btn-show-results" onclick="teacherShowFinalResults()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center space-x-2">
                                 <i data-lucide="trophy" class="w-4 h-4"></i>
                                 <span>최종 결과 보기</span>
+                            </button>
+                            <button onclick="downloadResultsCSV()" class="px-3.5 py-2.5 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-semibold rounded-xl transition-all flex items-center space-x-1.5">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>CSV</span>
                             </button>
                             <button onclick="openResetModal()" class="px-3.5 py-2.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-sm font-semibold rounded-xl transition-all flex items-center space-x-1.5">
                                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
@@ -186,7 +191,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5">
                         <div>
                             <label class="block text-xs font-medium text-slate-500 mb-1">초기 기본 점수</label>
-                            <input type="number" id="cfg-base-score" value="0" min="0" max="100" onchange="saveGameSettings()"
+                            <input type="number" id="cfg-base-score" value="10" min="0" max="100" onchange="saveGameSettings()"
                                 class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
                         <div>
@@ -207,6 +212,17 @@
                                 <option value="false">실명 공개</option>
                             </select>
                         </div>
+                    </div>
+
+                    <!-- 외부 Firebase 연결 설정 (선택) -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs text-slate-500">
+                            기본값은 <strong>로컬 실시간 모드</strong>(한 브라우저 여러 탭 즉시 동기화)입니다. 다른 스마트폰/태블릿 간 실시간 연동을 원하면 Firebase를 연결하세요.
+                        </p>
+                        <button onclick="openFirebaseModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors flex items-center space-x-1.5">
+                            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+                            <span>외부 Firebase 연결 설정 (선택)</span>
+                        </button>
                     </div>
                 </div>
 
@@ -231,7 +247,7 @@
                 </div>
             </div>
 
-            <!-- 4. 학생 대기 화면 -->
+            <!-- 3. 학생 대기 화면 -->
             <div id="view-student-waiting" class="hidden space-y-6">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center">
                     <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-5 animate-pulse">
@@ -243,7 +259,7 @@
                     <div class="inline-grid grid-cols-3 gap-4 sm:gap-8 bg-slate-50 rounded-2xl p-6 border border-slate-200">
                         <div>
                             <div class="text-xs font-medium text-slate-500 mb-1">현재 내 점수</div>
-                            <div id="s-wait-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">0점</div>
+                            <div id="s-wait-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">10점</div>
                         </div>
                         <div class="border-x border-slate-200 px-4 sm:px-8">
                             <div class="text-xs font-medium text-slate-500 mb-1">협력 횟수</div>
@@ -257,7 +273,7 @@
                 </div>
             </div>
 
-            <!-- 5. 학생 매칭 및 게임(채팅/선택) 화면 -->
+            <!-- 4. 학생 매칭 및 게임(채팅/선택) 화면 -->
             <div id="view-student-playing" class="hidden space-y-4">
                 <!-- 상단 매칭 정보 및 타이머 바 -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
@@ -338,7 +354,7 @@
                 </div>
             </div>
 
-            <!-- 6. 학생 라운드 결과 화면 -->
+            <!-- 5. 학생 라운드 결과 화면 -->
             <div id="view-student-result" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 text-center">
                 <div class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-4">
                     Round <span id="res-round-num">1</span> 결과
@@ -364,14 +380,14 @@
                     <div class="w-px h-10 bg-indigo-200"></div>
                     <div>
                         <div class="text-xs text-slate-500 font-medium">현재 누적 점수</div>
-                        <div id="res-total-score" class="text-3xl font-extrabold text-slate-900">0점</div>
+                        <div id="res-total-score" class="text-3xl font-extrabold text-slate-900">10점</div>
                     </div>
                 </div>
 
                 <p class="text-sm text-slate-500">선생님이 다음 라운드를 시작할 때까지 기다려주세요.</p>
             </div>
 
-            <!-- 7. 최종 결과표 화면 (교사 & 학생 공통) -->
+            <!-- 6. 최종 결과표 화면 (교사 & 학생 공통) -->
             <div id="view-final-results" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div>
@@ -430,7 +446,7 @@
 
     </div>
 
-    <!-- 커스텀 확인/알림 모달 (alert, confirm 대체) -->
+    <!-- 커스텀 확인/알림 모달 -->
     <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 transform transition-all">
             <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">알림</h3>
@@ -442,133 +458,370 @@
         </div>
     </div>
 
+    <!-- 외부 Firebase 연결 설정 모달 (선택) -->
+    <div id="firebase-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">외부 Firebase 연결 설정 (선택)</h3>
+                <button onclick="closeFirebaseModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">서로 다른 스마트폰/태블릿에서도 실시간 연동하려면 Firebase 프로젝트 설정값을 입력하세요. 입력값은 현재 브라우저에 저장됩니다.</p>
+            <form onsubmit="handleSaveFirebaseConfig(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">apiKey</label>
+                    <input type="text" id="fb-api-key" required placeholder="AIzaSy..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">authDomain</label>
+                    <input type="text" id="fb-auth-domain" required placeholder="your-project.firebaseapp.com" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">projectId</label>
+                    <input type="text" id="fb-project-id" required placeholder="your-project-id" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">appId</label>
+                    <input type="text" id="fb-app-id" required placeholder="1:123456:web:abcdef" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div class="flex items-center justify-between pt-3">
+                    <button type="button" onclick="disconnectFirebase()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">로컬 모드로 복귀</button>
+                    <div class="flex items-center space-x-2">
+                        <button type="button" onclick="closeFirebaseModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">취소</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">저장 및 연결</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- 토스트 메시지 -->
     <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg text-sm font-medium flex items-center space-x-2">
         <span id="toast-text"></span>
     </div>
 
-    <!-- Firebase 연동 및 게임 로직 -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { 
-            getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, 
-            onSnapshot, collection, addDoc, getDocs 
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- 메인 앱 스크립트 (정의되지 않은 전역 변수 참조 없음) -->
+    <script>
+        // ============================================================
+        // 1. 상수 및 전역 상태
+        // ============================================================
+        const LOCAL_STORAGE_KEY = 'prisoner_dilemma_local_db_v1';
+        const FB_CONFIG_KEY = 'prisoner_dilemma_fb_config_v1';
+        const TAB_UID_KEY = 'prisoner_dilemma_tab_uid';
 
-        // 전역 환경 변수 설정
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'prisoner-dilemma-default';
-        const firebaseConfig = JSON.parse(__firebase_config);
-        
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
-        // Firestore 경로 헬퍼 (Rule 1 준수: /artifacts/{appId}/public/data/{collectionName})
-        const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
-        const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
-
-        // 앱 상태 변수
-        let currentUser = null; // Firebase Auth User
-        let myRole = null;      // 'teacher' | 'student'
-        let myName = '';
-        let gameState = {
+        const DEFAULT_GAME_STATE = {
             status: 'waiting', // waiting | playing | results
             currentRound: 0,
             totalRounds: 3,
-            baseScore: 0,
+            baseScore: 10,
             chatDuration: 60,
             anonymousMode: true,
             roundEndsAt: 0
         };
-        let playersMap = {};    // { uid: { name, score, coopCount, betrayCount, status, currentMatchId } }
+
+        // 탭별 고유 사용자 ID (sessionStorage에 저장해 같은 브라우저 여러 탭을 각각 다른 학생으로 구분)
+        function getOrCreateTabUid() {
+            let uid = sessionStorage.getItem(TAB_UID_KEY);
+            if (!uid) {
+                uid = 'u_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+                sessionStorage.setItem(TAB_UID_KEY, uid);
+            }
+            return uid;
+        }
+
+        let currentUid = getOrCreateTabUid();
+        let myRole = null;      // 'teacher' | 'student'
+        let myName = '';
+        let syncMode = 'local'; // 'local' | 'firebase'
+        let broadcastChannel = null;
+        let localPollInterval = null;
+        let fbModules = null;
+        let fbDb = null;
+        let fbUnsubs = [];
+
+        let gameState = { ...DEFAULT_GAME_STATE };
+        let playersMap = {};    // { uid: { id, name, score, coopCount, betrayCount, status, currentMatchId, joinedAt } }
         let matchesMap = {};    // { matchId: { ... } }
+        let messagesMap = {};   // { matchId: [ { senderId, senderName, text, createdAt } ] }
+
         let timerInterval = null;
-        let currentMatchUnsub = null;
-        let currentMessagesUnsub = null;
         let activeMatchId = null;
+        let modalCallback = null;
 
         // UI 아이콘 초기화
         lucide.createIcons();
 
-        // 초기화 및 인증 (Rule 3 준수: 인증 먼저 완료 후 구독)
-        async function initApp() {
+        // ============================================================
+        // 2. 로컬 실시간 동기화 엔진 (BroadcastChannel + localStorage)
+        // ============================================================
+        function readLocalDB() {
             try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        gameState: { ...DEFAULT_GAME_STATE, ...(parsed.gameState || {}) },
+                        players: parsed.players || {},
+                        matches: parsed.matches || {},
+                        messages: parsed.messages || {}
+                    };
                 }
-
-                // 게임 설정 문서 초기화 확인
-                const stateRef = getPublicDoc('game_state', 'current');
-                const snap = await getDoc(stateRef);
-                if (!snap.exists()) {
-                    await setDoc(stateRef, gameState);
-                }
-
-                // 실시간 리스너 연결
-                subscribeGameState();
-                subscribePlayers();
-                subscribeMatches();
-
-                showView('view-login');
-            } catch (err) {
-                console.error("초기화 오류:", err);
-                showToast("서버 연결에 실패했습니다. 페이지를 새로고침 해주세요.");
+            } catch (e) {
+                console.warn('localStorage 읽기 오류:', e);
             }
+            return {
+                gameState: { ...DEFAULT_GAME_STATE },
+                players: {},
+                matches: {},
+                messages: {}
+            };
         }
 
-        // 1. 게임 상태 실시간 구독
-        function subscribeGameState() {
-            if (!currentUser) return;
-            onSnapshot(getPublicDoc('game_state', 'current'), (snap) => {
-                if (snap.exists()) {
-                    gameState = { ...gameState, ...snap.data() };
-                    updateUIOnStateChange();
+        function writeLocalDB(dbData) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dbData));
+                if (broadcastChannel) {
+                    broadcastChannel.postMessage({ type: 'SYNC_UPDATE', ts: Date.now() });
                 }
-            }, (err) => console.error("game_state 구독 오류:", err));
+            } catch (e) {
+                console.warn('localStorage 쓰기 오류:', e);
+            }
+            applySyncedData(dbData);
         }
 
-        // 2. 학생 목록 실시간 구독
-        function subscribePlayers() {
-            if (!currentUser) return;
-            onSnapshot(getPublicCol('players'), (snapshot) => {
-                playersMap = {};
-                snapshot.forEach(docSnap => {
-                    playersMap[docSnap.id] = { id: docSnap.id, ...docSnap.data() };
-                });
-                renderSidebarPlayers();
-                if (gameState.status === 'results') {
-                    renderFinalResultsTable();
-                }
-                if (myRole === 'student' && playersMap[currentUser.uid]) {
-                    updateStudentStatsUI(playersMap[currentUser.uid]);
-                }
-            }, (err) => console.error("players 구독 오류:", err));
-        }
+        function applySyncedData(dbData) {
+            gameState = { ...DEFAULT_GAME_STATE, ...(dbData.gameState || {}) };
+            playersMap = dbData.players || {};
+            matchesMap = dbData.matches || {};
+            messagesMap = dbData.messages || {};
 
-        // 3. 매칭 방 실시간 구독
-        function subscribeMatches() {
-            if (!currentUser) return;
-            onSnapshot(getPublicCol('matches'), (snapshot) => {
-                matchesMap = {};
-                snapshot.forEach(docSnap => {
-                    matchesMap[docSnap.id] = { id: docSnap.id, ...docSnap.data() };
-                });
-
+            renderSidebarPlayers();
+            if (myRole) {
+                updateUIOnStateChange();
                 if (myRole === 'teacher') {
                     renderTeacherMatches();
                     checkAndResolveFinishedMatches();
                 } else if (myRole === 'student') {
-                    checkStudentActiveMatch();
+                    if (playersMap[currentUid]) {
+                        updateStudentStatsUI(playersMap[currentUid]);
+                    }
+                    if (gameState.status === 'playing') {
+                        checkStudentActiveMatch();
+                    }
+                    if (activeMatchId && messagesMap[activeMatchId]) {
+                        renderChatMessages(messagesMap[activeMatchId]);
+                    }
                 }
-            }, (err) => console.error("matches 구독 오류:", err));
+            }
         }
 
-        // 로그인 탭 전환
+        function initLocalSync() {
+            syncMode = 'local';
+            updateSyncModeBadge();
+
+            if ('BroadcastChannel' in window) {
+                broadcastChannel = new BroadcastChannel('prisoner_dilemma_sync_channel');
+                broadcastChannel.onmessage = () => {
+                    applySyncedData(readLocalDB());
+                };
+            }
+
+            window.addEventListener('storage', (e) => {
+                if (e.key === LOCAL_STORAGE_KEY) {
+                    applySyncedData(readLocalDB());
+                }
+            });
+
+            // polling fallback (동일 브라우저/웹뷰 환경 호환)
+            if (localPollInterval) clearInterval(localPollInterval);
+            localPollInterval = setInterval(() => {
+                if (syncMode === 'local') {
+                    applySyncedData(readLocalDB());
+                }
+            }, 1500);
+
+            applySyncedData(readLocalDB());
+        }
+
+        // ============================================================
+        // 3. 선택적 외부 Firebase 연결 엔진
+        // ============================================================
+        function getSavedFirebaseConfig() {
+            try {
+                const raw = localStorage.getItem(FB_CONFIG_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        async function initFirebaseSync(config) {
+            try {
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                ]);
+
+                const fbApp = appMod.initializeApp(config, 'user-custom-app-' + Date.now());
+                const auth = authMod.getAuth(fbApp);
+                await authMod.signInAnonymously(auth);
+                currentUid = auth.currentUser.uid;
+
+                fbDb = fsMod.getFirestore(fbApp);
+                fbModules = fsMod;
+                syncMode = 'firebase';
+                updateSyncModeBadge();
+
+                if (localPollInterval) {
+                    clearInterval(localPollInterval);
+                    localPollInterval = null;
+                }
+
+                // 기존 구독 해제
+                fbUnsubs.forEach(fn => fn());
+                fbUnsubs = [];
+
+                const basePath = ['pd_classroom'];
+                const stateRef = fsMod.doc(fbDb, 'pd_classroom', 'game_state');
+                const snap = await fsMod.getDoc(stateRef);
+                if (!snap.exists()) {
+                    await fsMod.setDoc(stateRef, { ...DEFAULT_GAME_STATE });
+                }
+
+                fbUnsubs.push(fsMod.onSnapshot(stateRef, (s) => {
+                    if (s.exists()) {
+                        gameState = { ...DEFAULT_GAME_STATE, ...s.data() };
+                        if (myRole) updateUIOnStateChange();
+                    }
+                }));
+
+                fbUnsubs.push(fsMod.onSnapshot(fsMod.collection(fbDb, 'pd_players'), (snap) => {
+                    playersMap = {};
+                    snap.forEach(d => { playersMap[d.id] = { id: d.id, ...d.data() }; });
+                    renderSidebarPlayers();
+                    if (gameState.status === 'results') renderFinalResultsTable();
+                    if (myRole === 'student' && playersMap[currentUid]) updateStudentStatsUI(playersMap[currentUid]);
+                }));
+
+                fbUnsubs.push(fsMod.onSnapshot(fsMod.collection(fbDb, 'pd_matches'), (snap) => {
+                    matchesMap = {};
+                    snap.forEach(d => { matchesMap[d.id] = { id: d.id, ...d.data() }; });
+                    if (myRole === 'teacher') {
+                        renderTeacherMatches();
+                        checkAndResolveFinishedMatches();
+                    } else if (myRole === 'student' && gameState.status === 'playing') {
+                        checkStudentActiveMatch();
+                    }
+                }));
+
+                showToast("외부 Firebase에 성공적으로 연결되었습니다!");
+                return true;
+            } catch (err) {
+                console.error("Firebase 연결 실패:", err);
+                showToast("Firebase 연결에 실패해 로컬 모드로 동작합니다.");
+                syncMode = 'local';
+                updateSyncModeBadge();
+                initLocalSync();
+                return false;
+            }
+        }
+
+        function updateSyncModeBadge() {
+            const badge = document.getElementById('sync-mode-badge');
+            if (syncMode === 'firebase') {
+                badge.className = "inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span><span>Firebase 연결됨</span>`;
+            } else {
+                badge.className = "inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>로컬 실시간 모드</span>`;
+            }
+        }
+
+        // 데이터 쓰기 추상화 헬퍼
+        async function dbUpdateGameState(patch) {
+            if (syncMode === 'firebase' && fbDb) {
+                await fbModules.updateDoc(fbModules.doc(fbDb, 'pd_classroom', 'game_state'), patch);
+            } else {
+                const dbData = readLocalDB();
+                dbData.gameState = { ...dbData.gameState, ...patch };
+                writeLocalDB(dbData);
+            }
+        }
+
+        async function dbSetPlayer(uid, data) {
+            if (syncMode === 'firebase' && fbDb) {
+                await fbModules.setDoc(fbModules.doc(fbDb, 'pd_players', uid), data);
+            } else {
+                const dbData = readLocalDB();
+                dbData.players[uid] = { id: uid, ...data };
+                writeLocalDB(dbData);
+            }
+        }
+
+        async function dbUpdatePlayer(uid, patch) {
+            if (syncMode === 'firebase' && fbDb) {
+                await fbModules.updateDoc(fbModules.doc(fbDb, 'pd_players', uid), patch);
+            } else {
+                const dbData = readLocalDB();
+                if (dbData.players[uid]) {
+                    dbData.players[uid] = { ...dbData.players[uid], ...patch };
+                    writeLocalDB(dbData);
+                }
+            }
+        }
+
+        async function dbSetMatch(matchId, data) {
+            if (syncMode === 'firebase' && fbDb) {
+                await fbModules.setDoc(fbModules.doc(fbDb, 'pd_matches', matchId), data);
+            } else {
+                const dbData = readLocalDB();
+                dbData.matches[matchId] = { id: matchId, ...data };
+                writeLocalDB(dbData);
+            }
+        }
+
+        async function dbUpdateMatch(matchId, patch) {
+            if (syncMode === 'firebase' && fbDb) {
+                await fbModules.updateDoc(fbModules.doc(fbDb, 'pd_matches', matchId), patch);
+            } else {
+                const dbData = readLocalDB();
+                if (dbData.matches[matchId]) {
+                    dbData.matches[matchId] = { ...dbData.matches[matchId], ...patch };
+                    writeLocalDB(dbData);
+                }
+            }
+        }
+
+        async function dbClearMatches() {
+            if (syncMode === 'firebase' && fbDb) {
+                const snap = await fbModules.getDocs(fbModules.collection(fbDb, 'pd_matches'));
+                for (const d of snap.docs) {
+                    await fbModules.deleteDoc(d.ref);
+                }
+            } else {
+                const dbData = readLocalDB();
+                dbData.matches = {};
+                dbData.messages = {};
+                writeLocalDB(dbData);
+            }
+        }
+
+        async function dbAddMessage(matchId, msg) {
+            if (syncMode === 'firebase' && fbDb) {
+                await fbModules.addDoc(fbModules.collection(fbDb, 'pd_matches', matchId, 'messages'), msg);
+            } else {
+                const dbData = readLocalDB();
+                if (!dbData.messages[matchId]) dbData.messages[matchId] = [];
+                dbData.messages[matchId].push(msg);
+                writeLocalDB(dbData);
+            }
+        }
+
+        // ============================================================
+        // 4. 로그인 / 화면 전환 / 교사 및 학생 로직
+        // ============================================================
         window.switchLoginTab = (tab) => {
             const tabStudent = document.getElementById('tab-student');
             const tabTeacher = document.getElementById('tab-teacher');
@@ -588,10 +841,8 @@
             }
         };
 
-        // 학생 로그인 처리
         window.handleStudentLogin = async (e) => {
             e.preventDefault();
-            if (!currentUser) return;
             const input = document.getElementById('student-name').value.trim();
             if (!input) return;
 
@@ -599,24 +850,23 @@
             myName = input;
 
             try {
-                const playerRef = getPublicDoc('players', currentUser.uid);
-                const snap = await getDoc(playerRef);
-                if (!snap.exists()) {
-                    await setDoc(playerRef, {
+                if (!playersMap[currentUid]) {
+                    await dbSetPlayer(currentUid, {
                         name: myName,
                         score: Number(gameState.baseScore) || 0,
                         coopCount: 0,
                         betrayCount: 0,
                         status: 'waiting',
+                        currentMatchId: null,
                         joinedAt: Date.now()
                     });
                 } else {
-                    await updateDoc(playerRef, { name: myName });
+                    await dbUpdatePlayer(currentUid, { name: myName });
                 }
 
                 document.getElementById('header-info').classList.remove('hidden');
                 document.getElementById('role-badge').textContent = '학생';
-                document.getElementById('role-badge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700';
+                document.getElementById('role-badge').className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700';
                 document.getElementById('user-name-display').textContent = myName;
 
                 updateUIOnStateChange();
@@ -627,45 +877,39 @@
             }
         };
 
-        // 교사 로그인 처리
         window.handleTeacherLogin = (e) => {
             e.preventDefault();
             myRole = 'teacher';
             myName = '선생님';
 
             document.getElementById('header-info').classList.remove('hidden');
-            document.getElementById('role-badge').textContent = '교사(관리자)';
-            document.getElementById('role-badge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white';
+            document.getElementById('role-badge').textContent = '교사';
+            document.getElementById('role-badge').className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white';
             document.getElementById('user-name-display').textContent = '관리자 모드';
 
-            // 설정 입력값 동기화
             document.getElementById('cfg-base-score').value = gameState.baseScore;
             document.getElementById('cfg-total-rounds').value = gameState.totalRounds;
             document.getElementById('cfg-chat-duration').value = gameState.chatDuration;
             document.getElementById('cfg-anonymous').value = String(gameState.anonymousMode);
 
+            renderTeacherMatches();
             updateUIOnStateChange();
         };
 
-        // 화면 전환 헬퍼
         function showView(viewId) {
             const views = [
-                'view-loading', 'view-login', 'view-teacher',
+                'view-login', 'view-teacher',
                 'view-student-waiting', 'view-student-playing',
                 'view-student-result', 'view-final-results'
             ];
-            views.forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
+            views.forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById(viewId).classList.remove('hidden');
             lucide.createIcons();
         }
 
-        // 상태 변경에 따른 UI 업데이트
         function updateUIOnStateChange() {
             if (!myRole) return;
 
-            // 타이머 갱신
             if (gameState.status === 'playing' && gameState.roundEndsAt > 0) {
                 startCountdownTimer(gameState.roundEndsAt);
             } else {
@@ -677,7 +921,10 @@
                 document.getElementById('t-total-rounds').textContent = gameState.totalRounds;
                 const badge = document.getElementById('t-status-badge');
                 const btnStart = document.getElementById('btn-start-round');
+                const btnStartLabel = document.getElementById('btn-start-round-label');
                 const btnEnd = document.getElementById('btn-end-round');
+
+                btnStartLabel.textContent = gameState.currentRound > 0 ? '다음 라운드 시작' : '라운드 시작 (랜덤 매칭)';
 
                 if (gameState.status === 'waiting') {
                     badge.textContent = '대기 중';
@@ -715,7 +962,6 @@
             }
         }
 
-        // 교사 설정 저장
         window.saveGameSettings = async () => {
             if (myRole !== 'teacher') return;
             const baseScore = Number(document.getElementById('cfg-base-score').value) || 0;
@@ -723,17 +969,10 @@
             const chatDuration = Number(document.getElementById('cfg-chat-duration').value) || 60;
             const anonymousMode = document.getElementById('cfg-anonymous').value === 'true';
 
-            try {
-                await updateDoc(getPublicDoc('game_state', 'current'), {
-                    baseScore, totalRounds, chatDuration, anonymousMode
-                });
-                showToast("설정이 저장되었습니다.");
-            } catch (err) {
-                console.error("설정 저장 오류:", err);
-            }
+            await dbUpdateGameState({ baseScore, totalRounds, chatDuration, anonymousMode });
+            showToast("설정이 저장되었습니다.");
         };
 
-        // 교사: 라운드 시작 및 랜덤 매칭
         window.teacherStartRound = async () => {
             const playerIds = Object.keys(playersMap);
             if (playerIds.length < 2) {
@@ -741,13 +980,9 @@
                 return;
             }
 
-            // 기존 매칭 방 정리
-            const oldMatches = await getDocs(getPublicCol('matches'));
-            for (const m of oldMatches.docs) {
-                await deleteDoc(m.ref);
-            }
+            await dbClearMatches();
 
-            // 배열 셔플 (Fisher-Yates)
+            // 셔플
             const shuffled = [...playerIds];
             for (let i = shuffled.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
@@ -757,15 +992,14 @@
             const nextRound = (gameState.currentRound || 0) + 1;
             const roundEndsAt = Date.now() + (gameState.chatDuration * 1000);
 
-            // 2명씩 매칭 생성
             let roomIndex = 1;
             for (let i = 0; i < shuffled.length; i += 2) {
                 const p1 = shuffled[i];
-                const p2 = shuffled[i + 1] || null; // 홀수 인원일 때 부전승 처리
-
+                const p2 = shuffled[i + 1] || null;
                 const matchId = `r${nextRound}_room${roomIndex++}`;
+
                 if (p2) {
-                    await setDoc(getPublicDoc('matches', matchId), {
+                    await dbSetMatch(matchId, {
                         round: nextRound,
                         roomName: `${roomIndex - 1}번 방`,
                         p1,
@@ -778,13 +1012,12 @@
                         isBye: false,
                         createdAt: Date.now()
                     });
-                    await updateDoc(getPublicDoc('players', p1), { status: 'playing', currentMatchId: matchId });
-                    await updateDoc(getPublicDoc('players', p2), { status: 'playing', currentMatchId: matchId });
+                    await dbUpdatePlayer(p1, { status: 'playing', currentMatchId: matchId });
+                    await dbUpdatePlayer(p2, { status: 'playing', currentMatchId: matchId });
                 } else {
-                    // 부전승
-                    await setDoc(getPublicDoc('matches', matchId), {
+                    await dbSetMatch(matchId, {
                         round: nextRound,
-                        roomName: `부전승`,
+                        roomName: '부전승',
                         p1,
                         p1Name: playersMap[p1]?.name || '학생',
                         p2: null,
@@ -796,15 +1029,15 @@
                         createdAt: Date.now()
                     });
                     const curScore = playersMap[p1]?.score || 0;
-                    await updateDoc(getPublicDoc('players', p1), {
-                        status: 'done',
+                    await dbUpdatePlayer(p1, {
+                        status: 'bye',
                         currentMatchId: matchId,
-                        score: curScore + 1 // 부전승 +1점
+                        score: curScore + 1
                     });
                 }
             }
 
-            await updateDoc(getPublicDoc('game_state', 'current'), {
+            await dbUpdateGameState({
                 status: 'playing',
                 currentRound: nextRound,
                 roundEndsAt
@@ -813,25 +1046,21 @@
             showToast(`${nextRound}라운드가 시작되었습니다!`);
         };
 
-        // 교사: 라운드 즉시 종료 (미선택자 자동 배신 처리)
         window.teacherForceEndRound = async () => {
-            const matchIds = Object.keys(matchesMap);
-            for (const mId of matchIds) {
+            for (const mId of Object.keys(matchesMap)) {
                 const m = matchesMap[mId];
                 if (!m.resolved && !m.isBye) {
-                    const p1Choice = m.p1Choice || 'betray';
-                    const p2Choice = m.p2Choice || 'betray';
-                    await resolveMatch(mId, { ...m, p1Choice, p2Choice });
+                    await resolveMatch(mId, {
+                        ...m,
+                        p1Choice: m.p1Choice || 'betray',
+                        p2Choice: m.p2Choice || 'betray'
+                    });
                 }
             }
-            await updateDoc(getPublicDoc('game_state', 'current'), {
-                status: 'waiting',
-                roundEndsAt: 0
-            });
+            await dbUpdateGameState({ status: 'waiting', roundEndsAt: 0 });
             showToast("라운드가 종료되었습니다. (미선택 시 자동 배신 처리)");
         };
 
-        // 매칭 결과 자동 계산 (교사 클라이언트에서 감지 및 처리)
         async function checkAndResolveFinishedMatches() {
             for (const mId of Object.keys(matchesMap)) {
                 const m = matchesMap[mId];
@@ -841,10 +1070,8 @@
             }
         }
 
-        // 점수 계산 로직 (둘다 협력: 1/1, 배신/협력: 3/0, 둘다 배신: 0/0)
         async function resolveMatch(matchId, m) {
-            let p1Gain = 0;
-            let p2Gain = 0;
+            let p1Gain = 0, p2Gain = 0;
             if (m.p1Choice === 'cooperate' && m.p2Choice === 'cooperate') {
                 p1Gain = 1; p2Gain = 1;
             } else if (m.p1Choice === 'betray' && m.p2Choice === 'cooperate') {
@@ -855,8 +1082,7 @@
                 p1Gain = 0; p2Gain = 0;
             }
 
-            // 중복 계산 방지를 위해 먼저 resolved true 업데이트
-            await updateDoc(getPublicDoc('matches', matchId), {
+            await dbUpdateMatch(matchId, {
                 p1Choice: m.p1Choice,
                 p2Choice: m.p2Choice,
                 p1Gain,
@@ -864,11 +1090,10 @@
                 resolved: true
             });
 
-            // 각 플레이어 점수 및 횟수 업데이트
             const p1Data = playersMap[m.p1];
             const p2Data = playersMap[m.p2];
             if (p1Data) {
-                await updateDoc(getPublicDoc('players', m.p1), {
+                await dbUpdatePlayer(m.p1, {
                     score: (p1Data.score || 0) + p1Gain,
                     coopCount: (p1Data.coopCount || 0) + (m.p1Choice === 'cooperate' ? 1 : 0),
                     betrayCount: (p1Data.betrayCount || 0) + (m.p1Choice === 'betray' ? 1 : 0),
@@ -876,7 +1101,7 @@
                 });
             }
             if (p2Data) {
-                await updateDoc(getPublicDoc('players', m.p2), {
+                await dbUpdatePlayer(m.p2, {
                     score: (p2Data.score || 0) + p2Gain,
                     coopCount: (p2Data.coopCount || 0) + (m.p2Choice === 'cooperate' ? 1 : 0),
                     betrayCount: (p2Data.betrayCount || 0) + (m.p2Choice === 'betray' ? 1 : 0),
@@ -885,51 +1110,37 @@
             }
         }
 
-        // 교사: 최종 결과 보기 전환
         window.teacherShowFinalResults = async () => {
-            await updateDoc(getPublicDoc('game_state', 'current'), {
-                status: 'results',
-                roundEndsAt: 0
-            });
+            await dbUpdateGameState({ status: 'results', roundEndsAt: 0 });
         };
 
         window.backToTeacherDashboard = async () => {
-            await updateDoc(getPublicDoc('game_state', 'current'), {
-                status: 'waiting'
-            });
+            await dbUpdateGameState({ status: 'waiting' });
         };
 
-        // 교사: 게임 초기화 모달
         window.openResetModal = () => {
             showModal(
                 "게임 전체 초기화",
                 "모든 학생의 점수, 라운드 기록, 채팅 내역이 초기화됩니다. 계속하시겠습니까?",
                 async () => {
-                    const mSnap = await getDocs(getPublicCol('matches'));
-                    for (const d of mSnap.docs) await deleteDoc(d.ref);
-
-                    const pSnap = await getDocs(getPublicCol('players'));
-                    for (const d of pSnap.docs) {
-                        await updateDoc(d.ref, {
-                            score: Number(gameState.baseScore) || 0,
+                    await dbClearMatches();
+                    const base = Number(gameState.baseScore) || 0;
+                    for (const uid of Object.keys(playersMap)) {
+                        await dbUpdatePlayer(uid, {
+                            score: base,
                             coopCount: 0,
                             betrayCount: 0,
                             status: 'waiting',
                             currentMatchId: null
                         });
                     }
-
-                    await updateDoc(getPublicDoc('game_state', 'current'), {
-                        status: 'waiting',
-                        currentRound: 0,
-                        roundEndsAt: 0
-                    });
+                    await dbUpdateGameState({ status: 'waiting', currentRound: 0, roundEndsAt: 0 });
                     showToast("게임이 초기화되었습니다.");
                 }
             );
         };
 
-        // 사이드바 접속 학생 목록 렌더링
+        // 사이드바 접속 학생 목록
         function renderSidebarPlayers() {
             const listEl = document.getElementById('player-list');
             const countEl = document.getElementById('online-count');
@@ -948,11 +1159,13 @@
                     statusBadge = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-medium">대화/선택 중</span>`;
                 } else if (p.status === 'chosen') {
                     statusBadge = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">선택 완료</span>`;
+                } else if (p.status === 'bye') {
+                    statusBadge = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-medium">부전승</span>`;
                 } else if (p.status === 'done') {
                     statusBadge = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">완료</span>`;
                 }
 
-                const isMe = currentUser && p.id === currentUser.uid;
+                const isMe = p.id === currentUid;
                 return `
                     <div class="flex items-center justify-between p-2.5 rounded-xl border ${isMe ? 'bg-indigo-50/50 border-indigo-200' : 'bg-white border-slate-100'}">
                         <div class="min-w-0">
@@ -962,12 +1175,10 @@
                             <div class="text-xs text-slate-400">점수: ${p.score || 0}점</div>
                         </div>
                         <div class="shrink-0 ml-2">${statusBadge}</div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
-        // 교사: 매칭 현황 렌더링
         function renderTeacherMatches() {
             const grid = document.getElementById('t-matches-grid');
             const matches = Object.values(matchesMap).sort((a, b) => (a.roomName || '').localeCompare(b.roomName || ''));
@@ -992,8 +1203,8 @@
                         </div>`;
                 }
 
-                const p1Status = m.p1Choice ? (m.resolved ? choiceText(m.p1Choice) : '선택 완료') : '고민 중...';
-                const p2Status = m.p2Choice ? (m.resolved ? choiceText(m.p2Choice) : '선택 완료') : '고민 중...';
+                const p1Status = m.p1Choice ? (m.resolved ? choiceText(m.p1Choice) : '선택 완료') : '대화/선택 중';
+                const p2Status = m.p2Choice ? (m.resolved ? choiceText(m.p2Choice) : '선택 완료') : '대화/선택 중';
 
                 return `
                     <div class="p-4 rounded-xl border ${m.resolved ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'}">
@@ -1017,10 +1228,9 @@
             }).join('');
         }
 
-        // 학생: 내 현재 매칭방 확인 및 전환
+        let fbChatUnsub = null;
         function checkStudentActiveMatch() {
-            if (!currentUser) return;
-            const myMatch = Object.values(matchesMap).find(m => m.p1 === currentUser.uid || m.p2 === currentUser.uid);
+            const myMatch = Object.values(matchesMap).find(m => m.p1 === currentUid || m.p2 === currentUid);
 
             if (!myMatch) {
                 if (gameState.status === 'playing') showView('view-student-waiting');
@@ -1036,20 +1246,18 @@
                 return;
             }
 
-            // 결과 확정 시 결과 화면 표시
             if (myMatch.resolved) {
                 renderStudentRoundResult(myMatch);
                 showView('view-student-result');
                 return;
             }
 
-            // 진행 중
             showView('view-student-playing');
             document.getElementById('s-bye-card').classList.add('hidden');
             document.getElementById('s-match-card').classList.remove('hidden');
             document.getElementById('s-round-badge').textContent = `Round ${myMatch.round}`;
 
-            const isP1 = myMatch.p1 === currentUser.uid;
+            const isP1 = myMatch.p1 === currentUid;
             const oppName = isP1 ? myMatch.p2Name : myMatch.p1Name;
             document.getElementById('s-opponent-name').textContent = gameState.anonymousMode ? '익명의 상대방' : oppName;
 
@@ -1063,89 +1271,78 @@
                 document.getElementById('s-chosen-area').classList.add('hidden');
             }
 
-            // 채팅 구독 연결
             if (activeMatchId !== myMatch.id) {
                 activeMatchId = myMatch.id;
-                subscribeChatMessages(activeMatchId);
+                if (fbChatUnsub) { fbChatUnsub(); fbChatUnsub = null; }
+
+                if (syncMode === 'firebase' && fbDb) {
+                    const msgCol = fbModules.collection(fbDb, 'pd_matches', activeMatchId, 'messages');
+                    fbChatUnsub = fbModules.onSnapshot(msgCol, (snap) => {
+                        const list = [];
+                        snap.forEach(d => list.push(d.data()));
+                        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                        renderChatMessages(list);
+                    });
+                } else {
+                    renderChatMessages(messagesMap[activeMatchId] || []);
+                }
             }
         }
 
-        // 채팅 메시지 구독
-        function subscribeChatMessages(matchId) {
-            if (currentMessagesUnsub) currentMessagesUnsub();
-            const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'matches', matchId, 'messages');
-            currentMessagesUnsub = onSnapshot(msgCol, (snap) => {
-                const msgs = [];
-                snap.forEach(d => msgs.push(d.data()));
-                msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-                const container = document.getElementById('s-chat-messages');
-                const intro = `<div class="text-center text-xs text-slate-400 py-2">상대방과 대화하여 전략을 세워보세요!</div>`;
-                const html = msgs.map(m => {
-                    const isMine = m.senderId === currentUser.uid;
-                    return `
-                        <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
-                            <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-sm shadow-sm ${
-                                isMine 
-                                ? 'bg-indigo-600 text-white rounded-tr-sm' 
-                                : 'bg-white border border-slate-200 text-slate-800 rounded-tl-sm'
-                            }">
-                                ${escapeHtml(m.text)}
-                            </div>
-                        </div>`;
-                }).join('');
-
-                container.innerHTML = intro + html;
-                container.scrollTop = container.scrollHeight;
-            }, (err) => console.error("채팅 구독 오류:", err));
+        function renderChatMessages(msgs) {
+            const container = document.getElementById('s-chat-messages');
+            const intro = `<div class="text-center text-xs text-slate-400 py-2">상대방과 대화하여 전략을 세워보세요!</div>`;
+            const html = msgs.map(m => {
+                const isMine = m.senderId === currentUid;
+                return `
+                    <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-sm shadow-sm ${
+                            isMine 
+                            ? 'bg-indigo-600 text-white rounded-tr-sm' 
+                            : 'bg-white border border-slate-200 text-slate-800 rounded-tl-sm'
+                        }">
+                            ${escapeHtml(m.text)}
+                        </div>
+                    </div>`;
+            }).join('');
+            container.innerHTML = intro + html;
+            container.scrollTop = container.scrollHeight;
         }
 
-        // 채팅 전송
         window.handleSendMessage = async (e) => {
             e.preventDefault();
             const input = document.getElementById('s-chat-input');
             const text = input.value.trim();
-            if (!text || !activeMatchId || !currentUser) return;
+            if (!text || !activeMatchId) return;
 
             input.value = '';
-            try {
-                const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'matches', activeMatchId, 'messages');
-                await addDoc(msgCol, {
-                    senderId: currentUser.uid,
-                    senderName: myName,
-                    text,
-                    createdAt: Date.now()
-                });
-            } catch (err) {
-                console.error("채팅 전송 오류:", err);
-            }
+            await dbAddMessage(activeMatchId, {
+                senderId: currentUid,
+                senderName: myName,
+                text,
+                createdAt: Date.now()
+            });
         };
 
-        // 협력 / 배신 선택 제출
         window.submitChoice = async (choice) => {
-            if (!activeMatchId || !currentUser) return;
+            if (!activeMatchId) return;
             const myMatch = matchesMap[activeMatchId];
             if (!myMatch || myMatch.resolved) return;
 
-            const isP1 = myMatch.p1 === currentUser.uid;
+            const isP1 = myMatch.p1 === currentUid;
             const updateData = isP1 ? { p1Choice: choice } : { p2Choice: choice };
 
-            try {
-                await updateDoc(getPublicDoc('matches', activeMatchId), updateData);
-                await updateDoc(getPublicDoc('players', currentUser.uid), { status: 'chosen' });
-                showToast(choice === 'cooperate' ? '협력을 선택했습니다.' : '배신을 선택했습니다.');
-            } catch (err) {
-                console.error("선택 오류:", err);
-            }
+            await dbUpdateMatch(activeMatchId, updateData);
+            await dbUpdatePlayer(currentUid, { status: 'chosen' });
+            showToast(choice === 'cooperate' ? '협력을 선택했습니다.' : '배신을 선택했습니다.');
         };
 
-        // 학생 라운드 결과 표시
         function renderStudentRoundResult(m) {
-            const isP1 = m.p1 === currentUser.uid;
+            const isP1 = m.p1 === currentUid;
             const myChoice = isP1 ? m.p1Choice : m.p2Choice;
             const oppChoice = isP1 ? m.p2Choice : m.p1Choice;
             const gained = isP1 ? m.p1Gain : m.p2Gain;
-            const totalScore = playersMap[currentUser.uid]?.score || 0;
+            const totalScore = playersMap[currentUid]?.score || 0;
 
             document.getElementById('res-round-num').textContent = m.round;
             document.getElementById('res-my-choice').innerHTML = choiceText(myChoice);
@@ -1166,7 +1363,6 @@
             document.getElementById('s-wait-betray').textContent = `${p.betrayCount || 0}회`;
         }
 
-        // 최종 결과표 렌더링
         function renderFinalResultsTable() {
             const tbody = document.getElementById('final-results-tbody');
             const players = Object.values(playersMap).sort((a, b) => {
@@ -1188,12 +1384,10 @@
                         <td class="py-3.5 px-4 text-right font-extrabold text-indigo-600">${p.score || 0}점</td>
                         <td class="py-3.5 px-4 text-center font-bold text-blue-600">${p.coopCount || 0}회</td>
                         <td class="py-3.5 px-4 text-center font-bold text-rose-600">${p.betrayCount || 0}회</td>
-                    </tr>
-                `;
+                    </tr>`;
             }).join('');
         }
 
-        // CSV 다운로드
         window.downloadResultsCSV = () => {
             const players = Object.values(playersMap).sort((a, b) => (b.score || 0) - (a.score || 0));
             let csv = "\uFEFF순위,이름,최종점수,협력횟수,배신횟수\n";
@@ -1209,16 +1403,54 @@
             URL.revokeObjectURL(url);
         };
 
-        // 카운트다운 타이머
+        // Firebase 설정 모달 핸들러
+        window.openFirebaseModal = () => {
+            const saved = getSavedFirebaseConfig();
+            if (saved) {
+                document.getElementById('fb-api-key').value = saved.apiKey || '';
+                document.getElementById('fb-auth-domain').value = saved.authDomain || '';
+                document.getElementById('fb-project-id').value = saved.projectId || '';
+                document.getElementById('fb-app-id').value = saved.appId || '';
+            }
+            document.getElementById('firebase-modal').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeFirebaseModal = () => {
+            document.getElementById('firebase-modal').classList.add('hidden');
+        };
+
+        window.handleSaveFirebaseConfig = async (e) => {
+            e.preventDefault();
+            const config = {
+                apiKey: document.getElementById('fb-api-key').value.trim(),
+                authDomain: document.getElementById('fb-auth-domain').value.trim(),
+                projectId: document.getElementById('fb-project-id').value.trim(),
+                appId: document.getElementById('fb-app-id').value.trim()
+            };
+            localStorage.setItem(FB_CONFIG_KEY, JSON.stringify(config));
+            closeFirebaseModal();
+            showToast("Firebase 연결을 시도합니다...");
+            await initFirebaseSync(config);
+        };
+
+        window.disconnectFirebase = () => {
+            localStorage.removeItem(FB_CONFIG_KEY);
+            fbUnsubs.forEach(fn => fn());
+            fbUnsubs = [];
+            closeFirebaseModal();
+            initLocalSync();
+            showToast("로컬 실시간 모드로 전환되었습니다.");
+        };
+
+        // 타이머 / 모달 / 유틸리티
         function startCountdownTimer(endsAt) {
             stopCountdownTimer();
             const tick = () => {
                 const remain = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
                 document.getElementById('s-timer-text').textContent = remain;
                 document.getElementById('t-timer-text').textContent = `${remain}초`;
-                if (remain <= 0) {
-                    stopCountdownTimer();
-                }
+                if (remain <= 0) stopCountdownTimer();
             };
             tick();
             timerInterval = setInterval(tick, 500);
@@ -1231,14 +1463,10 @@
             }
         }
 
-        // 나가기 모달
         window.openLogoutModal = () => {
-            showModal("나가기", "초기 화면으로 돌아가시겠습니까?", () => {
-                location.reload();
-            });
+            showModal("나가기", "초기 화면으로 돌아가시겠습니까?", () => location.reload());
         };
 
-        // 유틸리티
         function choiceText(choice) {
             if (choice === 'cooperate') return `<span class="text-blue-600">협력</span>`;
             if (choice === 'betray') return `<span class="text-rose-600">배신</span>`;
@@ -1251,7 +1479,6 @@
             })[m]);
         }
 
-        let modalCallback = null;
         function showModal(title, message, onConfirm, hideCancel = false) {
             document.getElementById('modal-title').textContent = title;
             document.getElementById('modal-message').textContent = message;
@@ -1277,8 +1504,16 @@
             setTimeout(() => toast.classList.add('hidden'), 3000);
         }
 
-        // 앱 시작
-        initApp();
+        // 앱 시작 (즉시 입장 화면 노출 + 저장된 Firebase가 있으면 자동 연결)
+        (async function bootstrap() {
+            showView('view-login');
+            const savedFb = getSavedFirebaseConfig();
+            if (savedFb && savedFb.apiKey && savedFb.projectId) {
+                await initFirebaseSync(savedFb);
+            } else {
+                initLocalSync();
+            }
+        })();
     </script>
 </body>
 </html>
