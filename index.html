@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>게임이론 체험활동 - 죄수의 딜레마</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard & Inter -->
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f8fafc;
+        }
+        /* 스크롤바 커스텀 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .chat-container {
+            height: calc(100vh - 380px);
+            min-height: 220px;
+            max-height: 450px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 상단 네비게이션 바 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="scale" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-900 leading-tight">죄수의 딜레마</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">실시간 교실 게임이론 체험활동</p>
+                </div>
+            </div>
+
+            <div id="header-info" class="hidden flex items-center space-x-3">
+                <span id="role-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700"></span>
+                <span id="user-name-display" class="text-sm font-medium text-slate-700 hidden sm:inline"></span>
+                <button onclick="openLogoutModal()" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="나가기">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 레이아웃 컨테이너 -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+        
+        <!-- 왼쪽 메인 콘텐츠 영역 -->
+        <main class="flex-1 min-w-0">
+
+            <!-- 1. 초기 로딩 화면 -->
+            <div id="view-loading" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 flex flex-col items-center justify-center min-h-[400px]">
+                <div class="w-10 h-10 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+                <p class="text-slate-600 font-medium">실시간 서버에 연결 중입니다...</p>
+            </div>
+
+            <!-- 2. 역할 선택 및 로그인 화면 -->
+            <div id="view-login" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 max-w-xl mx-auto">
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 mb-4">
+                            <i data-lucide="users" class="w-7 h-7"></i>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-900">체험활동 참여하기</h2>
+                        <p class="text-slate-500 mt-1 text-sm">학생 또는 교사 모드를 선택하여 입장해주세요.</p>
+                    </div>
+
+                    <!-- 탭 전환 -->
+                    <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-6">
+                        <button id="tab-student" onclick="switchLoginTab('student')" class="py-2.5 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all">
+                            👨‍🎓 학생 모드
+                        </button>
+                        <button id="tab-teacher" onclick="switchLoginTab('teacher')" class="py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+                            👨‍🏫 교사(관리자) 모드
+                        </button>
+                    </div>
+
+                    <!-- 학생 로그인 폼 -->
+                    <form id="form-student-login" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                        <div>
+                            <label for="student-name" class="block text-sm font-medium text-slate-700 mb-1.5">학번 및 이름</label>
+                            <input type="text" id="student-name" required maxlength="15" placeholder="예: 20105 김민수"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-slate-900">
+                            <p class="text-xs text-slate-400 mt-1.5">실시간 접속자 목록과 결과표에 표시됩니다.</p>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center space-x-2">
+                            <span>교실 입장하기</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+
+                    <!-- 교사 로그인 폼 -->
+                    <form id="form-teacher-login" onsubmit="handleTeacherLogin(event)" class="hidden space-y-4">
+                        <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-800">
+                            <div class="flex items-start space-x-2.5">
+                                <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                                <p>교사 모드에서는 라운드 설정, 랜덤 매칭 시작, 전체 현황 모니터링, 최종 결과표 확인 및 CSV 다운로드를 할 수 있습니다.</p>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 px-4 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center space-x-2">
+                            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                            <span>교사 대시보드 열기</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- 점수 규칙 미리보기 -->
+                <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center space-x-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-indigo-500"></i>
+                        <span>기본 점수 규칙 안내</span>
+                    </h3>
+                    <div class="grid grid-cols-3 gap-3 text-center text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-blue-50 border border-blue-100">
+                            <div class="font-bold text-blue-700 mb-1">둘 다 협력</div>
+                            <div class="text-blue-600 font-semibold">각자 +1점</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+                            <div class="font-bold text-rose-700 mb-1">한 명만 배신</div>
+                            <div class="text-rose-600 font-semibold">배신 +3점<br>협력 0점</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                            <div class="font-bold text-slate-700 mb-1">둘 다 배신</div>
+                            <div class="text-slate-600 font-semibold">각자 0점</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 교사(관리자) 대시보드 -->
+            <div id="view-teacher" class="hidden space-y-6">
+                <!-- 상태 및 설정 카드 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h2 class="text-xl font-bold text-slate-900">교사 관리 대시보드</h2>
+                                <span id="t-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">대기 중</span>
+                            </div>
+                            <p class="text-sm text-slate-500 mt-1">
+                                현재 라운드: <span id="t-current-round" class="font-bold text-indigo-600">0</span> / <span id="t-total-rounds">3</span>라운드
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btn-start-round" onclick="teacherStartRound()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center space-x-2">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                <span>라운드 시작 (랜덤 매칭)</span>
+                            </button>
+                            <button id="btn-end-round" onclick="teacherForceEndRound()" class="hidden px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center space-x-2">
+                                <i data-lucide="square" class="w-4 h-4"></i>
+                                <span>라운드 즉시 종료</span>
+                            </button>
+                            <button id="btn-show-results" onclick="teacherShowFinalResults()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center space-x-2">
+                                <i data-lucide="trophy" class="w-4 h-4"></i>
+                                <span>최종 결과 보기</span>
+                            </button>
+                            <button onclick="openResetModal()" class="px-3.5 py-2.5 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-sm font-semibold rounded-xl transition-all flex items-center space-x-1.5">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                <span>초기화</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 게임 설정 영역 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-5">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">초기 기본 점수</label>
+                            <input type="number" id="cfg-base-score" value="0" min="0" max="100" onchange="saveGameSettings()"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">총 라운드 수</label>
+                            <input type="number" id="cfg-total-rounds" value="3" min="1" max="10" onchange="saveGameSettings()"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">채팅 제한 시간(초)</label>
+                            <input type="number" id="cfg-chat-duration" value="60" min="15" max="300" onchange="saveGameSettings()"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-500 mb-1">상대방 이름 공개</label>
+                            <select id="cfg-anonymous" onchange="saveGameSettings()"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none bg-white">
+                                <option value="true">익명 (상대방)</option>
+                                <option value="false">실명 공개</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 라운드 진행 모니터링 영역 -->
+                <div id="t-monitoring-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+                            <i data-lucide="activity" class="w-5 h-5 text-indigo-500"></i>
+                            <span>현재 라운드 매칭 현황</span>
+                        </h3>
+                        <div id="t-timer-box" class="hidden flex items-center space-x-2 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 font-bold text-sm">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            <span id="t-timer-text">60초</span>
+                        </div>
+                    </div>
+
+                    <div id="t-matches-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="col-span-full py-10 text-center text-slate-400 text-sm border-2 border-dashed border-slate-200 rounded-xl">
+                            아직 시작된 라운드가 없습니다. 학생들이 접속하면 [라운드 시작] 버튼을 눌러주세요.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 학생 대기 화면 -->
+            <div id="view-student-waiting" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 sm:p-12 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-5 animate-pulse">
+                        <i data-lucide="hourglass" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">라운드 시작 대기 중</h2>
+                    <p class="text-slate-500 mb-8 max-w-md mx-auto">선생님이 라운드를 시작할 때까지 잠시만 기다려주세요. 랜덤 매칭이 시작되면 자동으로 화면이 전환됩니다.</p>
+
+                    <div class="inline-grid grid-cols-3 gap-4 sm:gap-8 bg-slate-50 rounded-2xl p-6 border border-slate-200">
+                        <div>
+                            <div class="text-xs font-medium text-slate-500 mb-1">현재 내 점수</div>
+                            <div id="s-wait-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-600">0점</div>
+                        </div>
+                        <div class="border-x border-slate-200 px-4 sm:px-8">
+                            <div class="text-xs font-medium text-slate-500 mb-1">협력 횟수</div>
+                            <div id="s-wait-coop" class="text-2xl sm:text-3xl font-extrabold text-blue-600">0회</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-medium text-slate-500 mb-1">배신 횟수</div>
+                            <div id="s-wait-betray" class="text-2xl sm:text-3xl font-extrabold text-rose-600">0회</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. 학생 매칭 및 게임(채팅/선택) 화면 -->
+            <div id="view-student-playing" class="hidden space-y-4">
+                <!-- 상단 매칭 정보 및 타이머 바 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3">
+                        <span id="s-round-badge" class="px-3 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-sm">Round 1</span>
+                        <div class="text-sm">
+                            <span class="text-slate-500">상대방:</span>
+                            <span id="s-opponent-name" class="font-bold text-slate-900 ml-1">익명의 상대</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2 px-4 py-1.5 rounded-full bg-rose-50 border border-rose-100 text-rose-600 font-bold">
+                        <i data-lucide="timer" class="w-4 h-4"></i>
+                        <span id="s-timer-text">60</span>초 남음
+                    </div>
+                </div>
+
+                <!-- 부전승 안내 (홀수 인원일 때) -->
+                <div id="s-bye-card" class="hidden bg-white rounded-2xl shadow-sm border border-amber-200 p-10 text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-4">
+                        <i data-lucide="coffee" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">이번 라운드는 부전승입니다!</h3>
+                    <p class="text-slate-500 text-sm">접속 인원이 홀수여서 이번 라운드는 잠시 쉬어갑니다.<br>기본 보너스 점수로 <span class="font-bold text-amber-600">+1점</span>이 지급됩니다.</p>
+                </div>
+
+                <!-- 채팅 & 선택 메인 카드 -->
+                <div id="s-match-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col overflow-hidden">
+                    <!-- 점수 규칙 요약 바 -->
+                    <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                        <span><strong class="text-blue-600">둘 다 협력</strong>: 각자 +1점</span>
+                        <span class="text-slate-300">|</span>
+                        <span><strong class="text-rose-600">나만 배신</strong>: 나 +3점 / 상대 0점</span>
+                        <span class="text-slate-300">|</span>
+                        <span><strong class="text-slate-700">둘 다 배신</strong>: 각자 0점</span>
+                    </div>
+
+                    <!-- 채팅 메시지 영역 -->
+                    <div id="s-chat-messages" class="chat-container overflow-y-auto p-4 space-y-3 bg-slate-50/50">
+                        <div class="text-center text-xs text-slate-400 py-2">
+                            상대방과 대화하여 전략을 세워보세요! (시간이 끝나도 선택할 수 있습니다)
+                        </div>
+                    </div>
+
+                    <!-- 채팅 입력 폼 -->
+                    <form onsubmit="handleSendMessage(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                        <input type="text" id="s-chat-input" maxlength="100" placeholder="상대방에게 보낼 메시지를 입력하세요..."
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition-all">
+                        <button type="submit" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-colors flex items-center justify-center">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+
+                    <!-- 선택 버튼 영역 -->
+                    <div id="s-choice-area" class="p-4 bg-white border-t border-slate-200">
+                        <p class="text-center text-xs font-semibold text-slate-500 mb-3">최종 선택을 내려주세요 (선택 후 변경 불가)</p>
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                            <button onclick="submitChoice('cooperate')" class="group py-4 px-4 rounded-2xl bg-blue-50 hover:bg-blue-600 border-2 border-blue-200 hover:border-blue-600 text-blue-700 hover:text-white transition-all flex flex-col items-center justify-center shadow-sm">
+                                <i data-lucide="handshake" class="w-7 h-7 mb-1.5 group-hover:scale-110 transition-transform"></i>
+                                <span class="font-bold text-lg">협력</span>
+                                <span class="text-xs opacity-80 mt-0.5">함께 +1점 노리기</span>
+                            </button>
+                            <button onclick="submitChoice('betray')" class="group py-4 px-4 rounded-2xl bg-rose-50 hover:bg-rose-600 border-2 border-rose-200 hover:border-rose-600 text-rose-700 hover:text-white transition-all flex flex-col items-center justify-center shadow-sm">
+                                <i data-lucide="swords" class="w-7 h-7 mb-1.5 group-hover:scale-110 transition-transform"></i>
+                                <span class="font-bold text-lg">배신</span>
+                                <span class="text-xs opacity-80 mt-0.5">혼자 +3점 노리기</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 선택 완료 후 대기 영역 -->
+                    <div id="s-chosen-area" class="hidden p-6 bg-slate-50 border-t border-slate-200 text-center">
+                        <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white border border-slate-200 shadow-sm mb-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>
+                            <span class="text-sm font-bold text-slate-800">내 선택 완료: <span id="s-my-choice-label" class="ml-1"></span></span>
+                        </div>
+                        <p class="text-xs text-slate-500">상대방이 선택을 완료할 때까지 기다리고 있습니다...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. 학생 라운드 결과 화면 -->
+            <div id="view-student-result" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-10 text-center">
+                <div class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-4">
+                    Round <span id="res-round-num">1</span> 결과
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900 mb-6" id="res-headline">결과가 나왔습니다!</h2>
+
+                <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs text-slate-500 mb-1">나의 선택</div>
+                        <div id="res-my-choice" class="text-xl font-extrabold">-</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="text-xs text-slate-500 mb-1">상대방의 선택</div>
+                        <div id="res-opp-choice" class="text-xl font-extrabold">-</div>
+                    </div>
+                </div>
+
+                <div class="max-w-md mx-auto p-5 rounded-2xl bg-indigo-50 border border-indigo-100 mb-6 flex items-center justify-around">
+                    <div>
+                        <div class="text-xs text-indigo-600 font-medium">이번 라운드 획득</div>
+                        <div id="res-gained-score" class="text-3xl font-extrabold text-indigo-700">+0점</div>
+                    </div>
+                    <div class="w-px h-10 bg-indigo-200"></div>
+                    <div>
+                        <div class="text-xs text-slate-500 font-medium">현재 누적 점수</div>
+                        <div id="res-total-score" class="text-3xl font-extrabold text-slate-900">0점</div>
+                    </div>
+                </div>
+
+                <p class="text-sm text-slate-500">선생님이 다음 라운드를 시작할 때까지 기다려주세요.</p>
+            </div>
+
+            <!-- 7. 최종 결과표 화면 (교사 & 학생 공통) -->
+            <div id="view-final-results" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                            <i data-lucide="trophy" class="w-6 h-6 text-amber-500"></i>
+                            <span>최종 결과표</span>
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">모든 라운드의 점수와 협력/배신 횟수 집계 결과입니다.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-download-csv" onclick="downloadResultsCSV()" class="hidden px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center space-x-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>CSV 다운로드</span>
+                        </button>
+                        <button id="btn-back-to-teacher" onclick="backToTeacherDashboard()" class="hidden px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition-all">
+                            대시보드로 돌아가기
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                                <th class="py-3 px-4 font-bold rounded-tl-xl">순위</th>
+                                <th class="py-3 px-4 font-bold">학번 / 이름</th>
+                                <th class="py-3 px-4 font-bold text-right">최종 점수</th>
+                                <th class="py-3 px-4 font-bold text-center text-blue-600">협력 횟수</th>
+                                <th class="py-3 px-4 font-bold text-center text-rose-600 rounded-tr-xl">배신 횟수</th>
+                            </tr>
+                        </thead>
+                        <tbody id="final-results-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- JS로 렌더링 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- 오른쪽 사이드바: 실시간 접속자 확인창 -->
+        <aside id="sidebar-players" class="w-full lg:w-72 shrink-0">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 sticky top-24 overflow-hidden flex flex-col max-h-[calc(100vh-120px)]">
+                <div class="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <h3 class="font-bold text-sm text-slate-800">실시간 접속 학생</h3>
+                    </div>
+                    <span id="online-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">0명</span>
+                </div>
+                <div id="player-list" class="p-3 overflow-y-auto space-y-2 flex-1 min-h-[150px]">
+                    <div class="text-center text-xs text-slate-400 py-8">접속 중인 학생이 없습니다.</div>
+                </div>
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- 커스텀 확인/알림 모달 (alert, confirm 대체) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 transform transition-all">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">알림</h3>
+            <p id="modal-message" class="text-sm text-slate-600 mb-6"></p>
+            <div class="flex items-center justify-end space-x-2">
+                <button id="modal-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">취소</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 메시지 -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg text-sm font-medium flex items-center space-x-2">
+        <span id="toast-text"></span>
+    </div>
+
+    <!-- Firebase 연동 및 게임 로직 -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, 
+            onSnapshot, collection, addDoc, getDocs 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 전역 환경 변수 설정
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'prisoner-dilemma-default';
+        const firebaseConfig = JSON.parse(__firebase_config);
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Firestore 경로 헬퍼 (Rule 1 준수: /artifacts/{appId}/public/data/{collectionName})
+        const getPublicCol = (colName) => collection(db, 'artifacts', appId, 'public', 'data', colName);
+        const getPublicDoc = (colName, docId) => doc(db, 'artifacts', appId, 'public', 'data', colName, docId);
+
+        // 앱 상태 변수
+        let currentUser = null; // Firebase Auth User
+        let myRole = null;      // 'teacher' | 'student'
+        let myName = '';
+        let gameState = {
+            status: 'waiting', // waiting | playing | results
+            currentRound: 0,
+            totalRounds: 3,
+            baseScore: 0,
+            chatDuration: 60,
+            anonymousMode: true,
+            roundEndsAt: 0
+        };
+        let playersMap = {};    // { uid: { name, score, coopCount, betrayCount, status, currentMatchId } }
+        let matchesMap = {};    // { matchId: { ... } }
+        let timerInterval = null;
+        let currentMatchUnsub = null;
+        let currentMessagesUnsub = null;
+        let activeMatchId = null;
+
+        // UI 아이콘 초기화
+        lucide.createIcons();
+
+        // 초기화 및 인증 (Rule 3 준수: 인증 먼저 완료 후 구독)
+        async function initApp() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                // 게임 설정 문서 초기화 확인
+                const stateRef = getPublicDoc('game_state', 'current');
+                const snap = await getDoc(stateRef);
+                if (!snap.exists()) {
+                    await setDoc(stateRef, gameState);
+                }
+
+                // 실시간 리스너 연결
+                subscribeGameState();
+                subscribePlayers();
+                subscribeMatches();
+
+                showView('view-login');
+            } catch (err) {
+                console.error("초기화 오류:", err);
+                showToast("서버 연결에 실패했습니다. 페이지를 새로고침 해주세요.");
+            }
+        }
+
+        // 1. 게임 상태 실시간 구독
+        function subscribeGameState() {
+            if (!currentUser) return;
+            onSnapshot(getPublicDoc('game_state', 'current'), (snap) => {
+                if (snap.exists()) {
+                    gameState = { ...gameState, ...snap.data() };
+                    updateUIOnStateChange();
+                }
+            }, (err) => console.error("game_state 구독 오류:", err));
+        }
+
+        // 2. 학생 목록 실시간 구독
+        function subscribePlayers() {
+            if (!currentUser) return;
+            onSnapshot(getPublicCol('players'), (snapshot) => {
+                playersMap = {};
+                snapshot.forEach(docSnap => {
+                    playersMap[docSnap.id] = { id: docSnap.id, ...docSnap.data() };
+                });
+                renderSidebarPlayers();
+                if (gameState.status === 'results') {
+                    renderFinalResultsTable();
+                }
+                if (myRole === 'student' && playersMap[currentUser.uid]) {
+                    updateStudentStatsUI(playersMap[currentUser.uid]);
+                }
+            }, (err) => console.error("players 구독 오류:", err));
+        }
+
+        // 3. 매칭 방 실시간 구독
+        function subscribeMatches() {
+            if (!currentUser) return;
+            onSnapshot(getPublicCol('matches'), (snapshot) => {
+                matchesMap = {};
+                snapshot.forEach(docSnap => {
+                    matchesMap[docSnap.id] = { id: docSnap.id, ...docSnap.data() };
+                });
+
+                if (myRole === 'teacher') {
+                    renderTeacherMatches();
+                    checkAndResolveFinishedMatches();
+                } else if (myRole === 'student') {
+                    checkStudentActiveMatch();
+                }
+            }, (err) => console.error("matches 구독 오류:", err));
+        }
+
+        // 로그인 탭 전환
+        window.switchLoginTab = (tab) => {
+            const tabStudent = document.getElementById('tab-student');
+            const tabTeacher = document.getElementById('tab-teacher');
+            const formStudent = document.getElementById('form-student-login');
+            const formTeacher = document.getElementById('form-teacher-login');
+
+            if (tab === 'student') {
+                tabStudent.className = "py-2.5 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all";
+                tabTeacher.className = "py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+                formStudent.classList.remove('hidden');
+                formTeacher.classList.add('hidden');
+            } else {
+                tabTeacher.className = "py-2.5 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm transition-all";
+                tabStudent.className = "py-2.5 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+                formTeacher.classList.remove('hidden');
+                formStudent.classList.add('hidden');
+            }
+        };
+
+        // 학생 로그인 처리
+        window.handleStudentLogin = async (e) => {
+            e.preventDefault();
+            if (!currentUser) return;
+            const input = document.getElementById('student-name').value.trim();
+            if (!input) return;
+
+            myRole = 'student';
+            myName = input;
+
+            try {
+                const playerRef = getPublicDoc('players', currentUser.uid);
+                const snap = await getDoc(playerRef);
+                if (!snap.exists()) {
+                    await setDoc(playerRef, {
+                        name: myName,
+                        score: Number(gameState.baseScore) || 0,
+                        coopCount: 0,
+                        betrayCount: 0,
+                        status: 'waiting',
+                        joinedAt: Date.now()
+                    });
+                } else {
+                    await updateDoc(playerRef, { name: myName });
+                }
+
+                document.getElementById('header-info').classList.remove('hidden');
+                document.getElementById('role-badge').textContent = '학생';
+                document.getElementById('role-badge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700';
+                document.getElementById('user-name-display').textContent = myName;
+
+                updateUIOnStateChange();
+                showToast(`${myName}님, 반갑습니다!`);
+            } catch (err) {
+                console.error("학생 입장 오류:", err);
+                showToast("입장 처리 중 오류가 발생했습니다.");
+            }
+        };
+
+        // 교사 로그인 처리
+        window.handleTeacherLogin = (e) => {
+            e.preventDefault();
+            myRole = 'teacher';
+            myName = '선생님';
+
+            document.getElementById('header-info').classList.remove('hidden');
+            document.getElementById('role-badge').textContent = '교사(관리자)';
+            document.getElementById('role-badge').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white';
+            document.getElementById('user-name-display').textContent = '관리자 모드';
+
+            // 설정 입력값 동기화
+            document.getElementById('cfg-base-score').value = gameState.baseScore;
+            document.getElementById('cfg-total-rounds').value = gameState.totalRounds;
+            document.getElementById('cfg-chat-duration').value = gameState.chatDuration;
+            document.getElementById('cfg-anonymous').value = String(gameState.anonymousMode);
+
+            updateUIOnStateChange();
+        };
+
+        // 화면 전환 헬퍼
+        function showView(viewId) {
+            const views = [
+                'view-loading', 'view-login', 'view-teacher',
+                'view-student-waiting', 'view-student-playing',
+                'view-student-result', 'view-final-results'
+            ];
+            views.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // 상태 변경에 따른 UI 업데이트
+        function updateUIOnStateChange() {
+            if (!myRole) return;
+
+            // 타이머 갱신
+            if (gameState.status === 'playing' && gameState.roundEndsAt > 0) {
+                startCountdownTimer(gameState.roundEndsAt);
+            } else {
+                stopCountdownTimer();
+            }
+
+            if (myRole === 'teacher') {
+                document.getElementById('t-current-round').textContent = gameState.currentRound;
+                document.getElementById('t-total-rounds').textContent = gameState.totalRounds;
+                const badge = document.getElementById('t-status-badge');
+                const btnStart = document.getElementById('btn-start-round');
+                const btnEnd = document.getElementById('btn-end-round');
+
+                if (gameState.status === 'waiting') {
+                    badge.textContent = '대기 중';
+                    badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700';
+                    btnStart.classList.remove('hidden');
+                    btnEnd.classList.add('hidden');
+                    document.getElementById('t-timer-box').classList.add('hidden');
+                    showView('view-teacher');
+                } else if (gameState.status === 'playing') {
+                    badge.textContent = '라운드 진행 중';
+                    badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700';
+                    btnStart.classList.add('hidden');
+                    btnEnd.classList.remove('hidden');
+                    document.getElementById('t-timer-box').classList.remove('hidden');
+                    showView('view-teacher');
+                } else if (gameState.status === 'results') {
+                    badge.textContent = '결과 공개 중';
+                    badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+                    document.getElementById('btn-download-csv').classList.remove('hidden');
+                    document.getElementById('btn-back-to-teacher').classList.remove('hidden');
+                    renderFinalResultsTable();
+                    showView('view-final-results');
+                }
+            } else if (myRole === 'student') {
+                if (gameState.status === 'waiting') {
+                    showView('view-student-waiting');
+                } else if (gameState.status === 'playing') {
+                    checkStudentActiveMatch();
+                } else if (gameState.status === 'results') {
+                    document.getElementById('btn-download-csv').classList.add('hidden');
+                    document.getElementById('btn-back-to-teacher').classList.add('hidden');
+                    renderFinalResultsTable();
+                    showView('view-final-results');
+                }
+            }
+        }
+
+        // 교사 설정 저장
+        window.saveGameSettings = async () => {
+            if (myRole !== 'teacher') return;
+            const baseScore = Number(document.getElementById('cfg-base-score').value) || 0;
+            const totalRounds = Number(document.getElementById('cfg-total-rounds').value) || 3;
+            const chatDuration = Number(document.getElementById('cfg-chat-duration').value) || 60;
+            const anonymousMode = document.getElementById('cfg-anonymous').value === 'true';
+
+            try {
+                await updateDoc(getPublicDoc('game_state', 'current'), {
+                    baseScore, totalRounds, chatDuration, anonymousMode
+                });
+                showToast("설정이 저장되었습니다.");
+            } catch (err) {
+                console.error("설정 저장 오류:", err);
+            }
+        };
+
+        // 교사: 라운드 시작 및 랜덤 매칭
+        window.teacherStartRound = async () => {
+            const playerIds = Object.keys(playersMap);
+            if (playerIds.length < 2) {
+                showModal("인원 부족", "게임을 시작하려면 최소 2명 이상의 학생이 접속해 있어야 합니다.", null, true);
+                return;
+            }
+
+            // 기존 매칭 방 정리
+            const oldMatches = await getDocs(getPublicCol('matches'));
+            for (const m of oldMatches.docs) {
+                await deleteDoc(m.ref);
+            }
+
+            // 배열 셔플 (Fisher-Yates)
+            const shuffled = [...playerIds];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+
+            const nextRound = (gameState.currentRound || 0) + 1;
+            const roundEndsAt = Date.now() + (gameState.chatDuration * 1000);
+
+            // 2명씩 매칭 생성
+            let roomIndex = 1;
+            for (let i = 0; i < shuffled.length; i += 2) {
+                const p1 = shuffled[i];
+                const p2 = shuffled[i + 1] || null; // 홀수 인원일 때 부전승 처리
+
+                const matchId = `r${nextRound}_room${roomIndex++}`;
+                if (p2) {
+                    await setDoc(getPublicDoc('matches', matchId), {
+                        round: nextRound,
+                        roomName: `${roomIndex - 1}번 방`,
+                        p1,
+                        p1Name: playersMap[p1]?.name || '학생1',
+                        p2,
+                        p2Name: playersMap[p2]?.name || '학생2',
+                        p1Choice: null,
+                        p2Choice: null,
+                        resolved: false,
+                        isBye: false,
+                        createdAt: Date.now()
+                    });
+                    await updateDoc(getPublicDoc('players', p1), { status: 'playing', currentMatchId: matchId });
+                    await updateDoc(getPublicDoc('players', p2), { status: 'playing', currentMatchId: matchId });
+                } else {
+                    // 부전승
+                    await setDoc(getPublicDoc('matches', matchId), {
+                        round: nextRound,
+                        roomName: `부전승`,
+                        p1,
+                        p1Name: playersMap[p1]?.name || '학생',
+                        p2: null,
+                        p2Name: null,
+                        p1Choice: 'bye',
+                        p2Choice: 'bye',
+                        resolved: true,
+                        isBye: true,
+                        createdAt: Date.now()
+                    });
+                    const curScore = playersMap[p1]?.score || 0;
+                    await updateDoc(getPublicDoc('players', p1), {
+                        status: 'done',
+                        currentMatchId: matchId,
+                        score: curScore + 1 // 부전승 +1점
+                    });
+                }
+            }
+
+            await updateDoc(getPublicDoc('game_state', 'current'), {
+                status: 'playing',
+                currentRound: nextRound,
+                roundEndsAt
+            });
+
+            showToast(`${nextRound}라운드가 시작되었습니다!`);
+        };
+
+        // 교사: 라운드 즉시 종료 (미선택자 자동 배신 처리)
+        window.teacherForceEndRound = async () => {
+            const matchIds = Object.keys(matchesMap);
+            for (const mId of matchIds) {
+                const m = matchesMap[mId];
+                if (!m.resolved && !m.isBye) {
+                    const p1Choice = m.p1Choice || 'betray';
+                    const p2Choice = m.p2Choice || 'betray';
+                    await resolveMatch(mId, { ...m, p1Choice, p2Choice });
+                }
+            }
+            await updateDoc(getPublicDoc('game_state', 'current'), {
+                status: 'waiting',
+                roundEndsAt: 0
+            });
+            showToast("라운드가 종료되었습니다. (미선택 시 자동 배신 처리)");
+        };
+
+        // 매칭 결과 자동 계산 (교사 클라이언트에서 감지 및 처리)
+        async function checkAndResolveFinishedMatches() {
+            for (const mId of Object.keys(matchesMap)) {
+                const m = matchesMap[mId];
+                if (!m.resolved && !m.isBye && m.p1Choice && m.p2Choice) {
+                    await resolveMatch(mId, m);
+                }
+            }
+        }
+
+        // 점수 계산 로직 (둘다 협력: 1/1, 배신/협력: 3/0, 둘다 배신: 0/0)
+        async function resolveMatch(matchId, m) {
+            let p1Gain = 0;
+            let p2Gain = 0;
+            if (m.p1Choice === 'cooperate' && m.p2Choice === 'cooperate') {
+                p1Gain = 1; p2Gain = 1;
+            } else if (m.p1Choice === 'betray' && m.p2Choice === 'cooperate') {
+                p1Gain = 3; p2Gain = 0;
+            } else if (m.p1Choice === 'cooperate' && m.p2Choice === 'betray') {
+                p1Gain = 0; p2Gain = 3;
+            } else {
+                p1Gain = 0; p2Gain = 0;
+            }
+
+            // 중복 계산 방지를 위해 먼저 resolved true 업데이트
+            await updateDoc(getPublicDoc('matches', matchId), {
+                p1Choice: m.p1Choice,
+                p2Choice: m.p2Choice,
+                p1Gain,
+                p2Gain,
+                resolved: true
+            });
+
+            // 각 플레이어 점수 및 횟수 업데이트
+            const p1Data = playersMap[m.p1];
+            const p2Data = playersMap[m.p2];
+            if (p1Data) {
+                await updateDoc(getPublicDoc('players', m.p1), {
+                    score: (p1Data.score || 0) + p1Gain,
+                    coopCount: (p1Data.coopCount || 0) + (m.p1Choice === 'cooperate' ? 1 : 0),
+                    betrayCount: (p1Data.betrayCount || 0) + (m.p1Choice === 'betray' ? 1 : 0),
+                    status: 'done'
+                });
+            }
+            if (p2Data) {
+                await updateDoc(getPublicDoc('players', m.p2), {
+                    score: (p2Data.score || 0) + p2Gain,
+                    coopCount: (p2Data.coopCount || 0) + (m.p2Choice === 'cooperate' ? 1 : 0),
+                    betrayCount: (p2Data.betrayCount || 0) + (m.p2Choice === 'betray' ? 1 : 0),
+                    status: 'done'
+                });
+            }
+        }
+
+        // 교사: 최종 결과 보기 전환
+        window.teacherShowFinalResults = async () => {
+            await updateDoc(getPublicDoc('game_state', 'current'), {
+                status: 'results',
+                roundEndsAt: 0
+            });
+        };
+
+        window.backToTeacherDashboard = async () => {
+            await updateDoc(getPublicDoc('game_state', 'current'), {
+                status: 'waiting'
+            });
+        };
+
+        // 교사: 게임 초기화 모달
+        window.openResetModal = () => {
+            showModal(
+                "게임 전체 초기화",
+                "모든 학생의 점수, 라운드 기록, 채팅 내역이 초기화됩니다. 계속하시겠습니까?",
+                async () => {
+                    const mSnap = await getDocs(getPublicCol('matches'));
+                    for (const d of mSnap.docs) await deleteDoc(d.ref);
+
+                    const pSnap = await getDocs(getPublicCol('players'));
+                    for (const d of pSnap.docs) {
+                        await updateDoc(d.ref, {
+                            score: Number(gameState.baseScore) || 0,
+                            coopCount: 0,
+                            betrayCount: 0,
+                            status: 'waiting',
+                            currentMatchId: null
+                        });
+                    }
+
+                    await updateDoc(getPublicDoc('game_state', 'current'), {
+                        status: 'waiting',
+                        currentRound: 0,
+                        roundEndsAt: 0
+                    });
+                    showToast("게임이 초기화되었습니다.");
+                }
+            );
+        };
+
+        // 사이드바 접속 학생 목록 렌더링
+        function renderSidebarPlayers() {
+            const listEl = document.getElementById('player-list');
+            const countEl = document.getElementById('online-count');
+            const players = Object.values(playersMap).sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+
+            countEl.textContent = `${players.length}명`;
+
+            if (players.length === 0) {
+                listEl.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">접속 중인 학생이 없습니다.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = players.map(p => {
+                let statusBadge = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">대기 중</span>`;
+                if (p.status === 'playing') {
+                    statusBadge = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-medium">대화/선택 중</span>`;
+                } else if (p.status === 'chosen') {
+                    statusBadge = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-medium">선택 완료</span>`;
+                } else if (p.status === 'done') {
+                    statusBadge = `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-medium">완료</span>`;
+                }
+
+                const isMe = currentUser && p.id === currentUser.uid;
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl border ${isMe ? 'bg-indigo-50/50 border-indigo-200' : 'bg-white border-slate-100'}">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-slate-800 truncate">
+                                ${escapeHtml(p.name)} ${isMe ? '<span class="text-xs text-indigo-600">(나)</span>' : ''}
+                            </div>
+                            <div class="text-xs text-slate-400">점수: ${p.score || 0}점</div>
+                        </div>
+                        <div class="shrink-0 ml-2">${statusBadge}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 교사: 매칭 현황 렌더링
+        function renderTeacherMatches() {
+            const grid = document.getElementById('t-matches-grid');
+            const matches = Object.values(matchesMap).sort((a, b) => (a.roomName || '').localeCompare(b.roomName || ''));
+
+            if (matches.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-10 text-center text-slate-400 text-sm border-2 border-dashed border-slate-200 rounded-xl">
+                        아직 시작된 라운드가 없습니다. 학생들이 접속하면 [라운드 시작] 버튼을 눌러주세요.
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = matches.map(m => {
+                if (m.isBye) {
+                    return `
+                        <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/50">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold text-amber-700">${m.roomName}</span>
+                                <span class="text-xs font-semibold text-amber-600">+1점 지급</span>
+                            </div>
+                            <div class="text-sm font-bold text-slate-800">${escapeHtml(m.p1Name)}</div>
+                        </div>`;
+                }
+
+                const p1Status = m.p1Choice ? (m.resolved ? choiceText(m.p1Choice) : '선택 완료') : '고민 중...';
+                const p2Status = m.p2Choice ? (m.resolved ? choiceText(m.p2Choice) : '선택 완료') : '고민 중...';
+
+                return `
+                    <div class="p-4 rounded-xl border ${m.resolved ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white'}">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-500">${m.roomName}</span>
+                            <span class="text-xs font-bold ${m.resolved ? 'text-emerald-600' : 'text-indigo-600'}">
+                                ${m.resolved ? '결과 확정' : '진행 중'}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(m.p1Name)}</div>
+                                <div class="text-xs mt-1 font-semibold ${m.p1Choice ? 'text-indigo-600' : 'text-slate-400'}">${p1Status}</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slate-50 border border-slate-100">
+                                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(m.p2Name)}</div>
+                                <div class="text-xs mt-1 font-semibold ${m.p2Choice ? 'text-indigo-600' : 'text-slate-400'}">${p2Status}</div>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // 학생: 내 현재 매칭방 확인 및 전환
+        function checkStudentActiveMatch() {
+            if (!currentUser) return;
+            const myMatch = Object.values(matchesMap).find(m => m.p1 === currentUser.uid || m.p2 === currentUser.uid);
+
+            if (!myMatch) {
+                if (gameState.status === 'playing') showView('view-student-waiting');
+                return;
+            }
+
+            if (myMatch.isBye) {
+                showView('view-student-playing');
+                document.getElementById('s-bye-card').classList.remove('hidden');
+                document.getElementById('s-match-card').classList.add('hidden');
+                document.getElementById('s-opponent-name').textContent = '없음 (부전승)';
+                document.getElementById('s-round-badge').textContent = `Round ${myMatch.round}`;
+                return;
+            }
+
+            // 결과 확정 시 결과 화면 표시
+            if (myMatch.resolved) {
+                renderStudentRoundResult(myMatch);
+                showView('view-student-result');
+                return;
+            }
+
+            // 진행 중
+            showView('view-student-playing');
+            document.getElementById('s-bye-card').classList.add('hidden');
+            document.getElementById('s-match-card').classList.remove('hidden');
+            document.getElementById('s-round-badge').textContent = `Round ${myMatch.round}`;
+
+            const isP1 = myMatch.p1 === currentUser.uid;
+            const oppName = isP1 ? myMatch.p2Name : myMatch.p1Name;
+            document.getElementById('s-opponent-name').textContent = gameState.anonymousMode ? '익명의 상대방' : oppName;
+
+            const myChoice = isP1 ? myMatch.p1Choice : myMatch.p2Choice;
+            if (myChoice) {
+                document.getElementById('s-choice-area').classList.add('hidden');
+                document.getElementById('s-chosen-area').classList.remove('hidden');
+                document.getElementById('s-my-choice-label').innerHTML = choiceText(myChoice);
+            } else {
+                document.getElementById('s-choice-area').classList.remove('hidden');
+                document.getElementById('s-chosen-area').classList.add('hidden');
+            }
+
+            // 채팅 구독 연결
+            if (activeMatchId !== myMatch.id) {
+                activeMatchId = myMatch.id;
+                subscribeChatMessages(activeMatchId);
+            }
+        }
+
+        // 채팅 메시지 구독
+        function subscribeChatMessages(matchId) {
+            if (currentMessagesUnsub) currentMessagesUnsub();
+            const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'matches', matchId, 'messages');
+            currentMessagesUnsub = onSnapshot(msgCol, (snap) => {
+                const msgs = [];
+                snap.forEach(d => msgs.push(d.data()));
+                msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+                const container = document.getElementById('s-chat-messages');
+                const intro = `<div class="text-center text-xs text-slate-400 py-2">상대방과 대화하여 전략을 세워보세요!</div>`;
+                const html = msgs.map(m => {
+                    const isMine = m.senderId === currentUser.uid;
+                    return `
+                        <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                            <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-sm shadow-sm ${
+                                isMine 
+                                ? 'bg-indigo-600 text-white rounded-tr-sm' 
+                                : 'bg-white border border-slate-200 text-slate-800 rounded-tl-sm'
+                            }">
+                                ${escapeHtml(m.text)}
+                            </div>
+                        </div>`;
+                }).join('');
+
+                container.innerHTML = intro + html;
+                container.scrollTop = container.scrollHeight;
+            }, (err) => console.error("채팅 구독 오류:", err));
+        }
+
+        // 채팅 전송
+        window.handleSendMessage = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('s-chat-input');
+            const text = input.value.trim();
+            if (!text || !activeMatchId || !currentUser) return;
+
+            input.value = '';
+            try {
+                const msgCol = collection(db, 'artifacts', appId, 'public', 'data', 'matches', activeMatchId, 'messages');
+                await addDoc(msgCol, {
+                    senderId: currentUser.uid,
+                    senderName: myName,
+                    text,
+                    createdAt: Date.now()
+                });
+            } catch (err) {
+                console.error("채팅 전송 오류:", err);
+            }
+        };
+
+        // 협력 / 배신 선택 제출
+        window.submitChoice = async (choice) => {
+            if (!activeMatchId || !currentUser) return;
+            const myMatch = matchesMap[activeMatchId];
+            if (!myMatch || myMatch.resolved) return;
+
+            const isP1 = myMatch.p1 === currentUser.uid;
+            const updateData = isP1 ? { p1Choice: choice } : { p2Choice: choice };
+
+            try {
+                await updateDoc(getPublicDoc('matches', activeMatchId), updateData);
+                await updateDoc(getPublicDoc('players', currentUser.uid), { status: 'chosen' });
+                showToast(choice === 'cooperate' ? '협력을 선택했습니다.' : '배신을 선택했습니다.');
+            } catch (err) {
+                console.error("선택 오류:", err);
+            }
+        };
+
+        // 학생 라운드 결과 표시
+        function renderStudentRoundResult(m) {
+            const isP1 = m.p1 === currentUser.uid;
+            const myChoice = isP1 ? m.p1Choice : m.p2Choice;
+            const oppChoice = isP1 ? m.p2Choice : m.p1Choice;
+            const gained = isP1 ? m.p1Gain : m.p2Gain;
+            const totalScore = playersMap[currentUser.uid]?.score || 0;
+
+            document.getElementById('res-round-num').textContent = m.round;
+            document.getElementById('res-my-choice').innerHTML = choiceText(myChoice);
+            document.getElementById('res-opp-choice').innerHTML = choiceText(oppChoice);
+            document.getElementById('res-gained-score').textContent = `+${gained}점`;
+            document.getElementById('res-total-score').textContent = `${totalScore}점`;
+
+            const headline = document.getElementById('res-headline');
+            if (myChoice === 'cooperate' && oppChoice === 'cooperate') headline.textContent = "🤝 서로 협력하여 함께 점수를 얻었습니다!";
+            else if (myChoice === 'betray' && oppChoice === 'cooperate') headline.textContent = "😈 배신에 성공하여 3점을 독식했습니다!";
+            else if (myChoice === 'cooperate' && oppChoice === 'betray') headline.textContent = "😢 상대방의 배신으로 점수를 얻지 못했습니다.";
+            else headline.textContent = "⚔️ 서로 배신하여 둘 다 0점을 얻었습니다.";
+        }
+
+        function updateStudentStatsUI(p) {
+            document.getElementById('s-wait-score').textContent = `${p.score || 0}점`;
+            document.getElementById('s-wait-coop').textContent = `${p.coopCount || 0}회`;
+            document.getElementById('s-wait-betray').textContent = `${p.betrayCount || 0}회`;
+        }
+
+        // 최종 결과표 렌더링
+        function renderFinalResultsTable() {
+            const tbody = document.getElementById('final-results-tbody');
+            const players = Object.values(playersMap).sort((a, b) => {
+                if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+                return (b.coopCount || 0) - (a.coopCount || 0);
+            });
+
+            tbody.innerHTML = players.map((p, idx) => {
+                const rank = idx + 1;
+                let rankBadge = `<span class="font-bold text-slate-600">${rank}위</span>`;
+                if (rank === 1) rankBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-extrabold">🥇 1위</span>`;
+                else if (rank === 2) rankBadge = `<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 font-bold">🥈 2위</span>`;
+                else if (rank === 3) rankBadge = `<span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 font-bold">🥉 3위</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3.5 px-4">${rankBadge}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">${escapeHtml(p.name)}</td>
+                        <td class="py-3.5 px-4 text-right font-extrabold text-indigo-600">${p.score || 0}점</td>
+                        <td class="py-3.5 px-4 text-center font-bold text-blue-600">${p.coopCount || 0}회</td>
+                        <td class="py-3.5 px-4 text-center font-bold text-rose-600">${p.betrayCount || 0}회</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // CSV 다운로드
+        window.downloadResultsCSV = () => {
+            const players = Object.values(playersMap).sort((a, b) => (b.score || 0) - (a.score || 0));
+            let csv = "\uFEFF순위,이름,최종점수,협력횟수,배신횟수\n";
+            players.forEach((p, i) => {
+                csv += `${i + 1},${p.name},${p.score || 0},${p.coopCount || 0},${p.betrayCount || 0}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `죄수의딜레마_최종결과_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        // 카운트다운 타이머
+        function startCountdownTimer(endsAt) {
+            stopCountdownTimer();
+            const tick = () => {
+                const remain = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+                document.getElementById('s-timer-text').textContent = remain;
+                document.getElementById('t-timer-text').textContent = `${remain}초`;
+                if (remain <= 0) {
+                    stopCountdownTimer();
+                }
+            };
+            tick();
+            timerInterval = setInterval(tick, 500);
+        }
+
+        function stopCountdownTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // 나가기 모달
+        window.openLogoutModal = () => {
+            showModal("나가기", "초기 화면으로 돌아가시겠습니까?", () => {
+                location.reload();
+            });
+        };
+
+        // 유틸리티
+        function choiceText(choice) {
+            if (choice === 'cooperate') return `<span class="text-blue-600">협력</span>`;
+            if (choice === 'betray') return `<span class="text-rose-600">배신</span>`;
+            return `<span class="text-slate-400">미선택</span>`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        let modalCallback = null;
+        function showModal(title, message, onConfirm, hideCancel = false) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('modal-cancel').classList.toggle('hidden', hideCancel);
+            modalCallback = onConfirm;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        window.closeModal = () => {
+            document.getElementById('custom-modal').classList.add('hidden');
+            modalCallback = null;
+        };
+
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+            if (modalCallback) modalCallback();
+            closeModal();
+        });
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // 앱 시작
+        initApp();
+    </script>
+</body>
+</html>
